@@ -1,0 +1,9 @@
+[build]
+  command = "echo 'No build step for static prototype' && mkdir -p dist && cp -R ./* dist/ || true"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+

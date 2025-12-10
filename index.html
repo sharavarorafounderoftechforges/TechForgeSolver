@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UTIS Prototype — Universal Tech & Digital-Life Solver</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>UTIS Prototype</h1>
+    <p class="muted">Describe any tech or digital-life problem (tech bug, WiFi, code, cyberbullying, misinformation, scam, etc.). Prototype returns a quick fix plan.</p>
+
+    <textarea id="issue" class="input" placeholder="Describe the problem... (paste error, message, or explain situation)"></textarea>
+
+    <div class="controls">
+      <button id="solveBtn" class="btn">Solve It</button>
+      <button id="clearBtn" class="btn ghost">Clear</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div id="output" class="output" hidden>
+      <h2>Result</h2>
+      <pre id="resultText" class="mono"></pre>
+      <button id="copyBtn" class="btn ghost">Copy</button>
+    </div>
+
+    <p class="note">Prototype: advisory only. For emergencies or legal matters, contact professionals or authorities.</p>
+  </main>
+
+  <script>
+    const issueEl = document.getElementById('issue');
+    const solveBtn = document.getElementById('solveBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusEl = document.getElementById('status');
+    const outputEl = document.getElementById('output');
+    const resultTextEl = document.getElementById('resultText');
+    const copyBtn = document.getElementById('copyBtn');
+
+    clearBtn.addEventListener('click', () => {
+      issueEl.value = '';
+      outputEl.hidden = true;
+      statusEl.textContent = '';
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(resultTextEl.textContent).then(() => {
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
+      });
+    });
+
+    solveBtn.addEventListener('click', async () => {
+      const issue = issueEl.value.trim();
+      if (!issue) return alert('Describe your problem first.');
+      solveBtn.disabled = true;
+      statusEl.textContent = 'Contacting AI...';
+      outputEl.hidden = true;
+
+      try {
+        const res = await fetch('/.netlify/functions/solve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ issue })
+        });
+
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(txt || res.status);
+        }
+
+        const text = await res.text();
+        resultTextEl.textContent = text;
+        outputEl.hidden = false;
+        statusEl.textContent = '';
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Error: ' + (err.message || 'Unknown');
+        outputEl.hidden = true;
+      } finally {
+        solveBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+
